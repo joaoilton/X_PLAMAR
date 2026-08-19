@@ -7,7 +7,13 @@ import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-export function RegenerateSuggestionButton({ holidayId }: { holidayId: string }) {
+export function RegenerateSuggestionButton({
+  holidayId,
+  hasPlan,
+}: {
+  holidayId: string;
+  hasPlan: boolean;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -16,8 +22,8 @@ export function RegenerateSuggestionButton({ holidayId }: { holidayId: string })
     try {
       const res = await fetch(`/api/holidays/${holidayId}/suggest`, { method: "POST" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Falha ao gerar sugestão.");
-      toast.success("Sugestão atualizada.");
+      if (!res.ok) throw new Error(data.error ?? "Falha ao gerar plano de campanha.");
+      toast.success("Plano de campanha atualizado.");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Erro inesperado.");
@@ -28,7 +34,8 @@ export function RegenerateSuggestionButton({ holidayId }: { holidayId: string })
 
   return (
     <Button variant="ghost" size="sm" onClick={handleClick} disabled={loading}>
-      <RefreshCw className={loading ? "animate-spin" : ""} /> Regenerar sugestão com IA
+      <RefreshCw className={loading ? "animate-spin" : ""} />
+      {hasPlan ? "Regerar plano com IA" : "Gerar plano completo com IA"}
     </Button>
   );
 }

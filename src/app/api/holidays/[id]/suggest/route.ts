@@ -1,8 +1,46 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-import { BUSINESS_CONTEXT } from "@/lib/business-context";
+import { CampaignPlanSchema } from "@/lib/campaign-plan";
+import { BUSINESS_CONTEXT, FEED_STYLE_PROMPT, LOYALTY_APP_CONTEXT } from "@/lib/business-context";
 import { prisma } from "@/lib/prisma";
+
+const SYSTEM_PROMPT = `Você planeja campanhas de marketing completas para um posto de combustíveis
+de bairro. ${BUSINESS_CONTEXT}
+
+${LOYALTY_APP_CONTEXT}
+
+${FEED_STYLE_PROMPT}
+
+Para a data comemorativa informada, monte um plano de campanha cobrindo 3 canais: Instagram,
+ação presencial na pista do posto, e o app de fidelidade. Nunca sugira desconto no preço do
+combustível em si (nem no Instagram, nem na pista, nem no app) — os descontos possíveis são
+apenas os já descritos (pontos, prêmios, valor cheio, centavos por litro no app de fidelidade).
+Seja específico e prático: valores em reais, duração em dias, e se faz sentido patrocinar o post.
+
+Responda apenas em JSON válido, exatamente neste formato:
+{
+  "instagram": {
+    "resumo": "frase curta com o tema do post",
+    "ideias": [{ "tipo": "foto" | "video", "descricao": "string" }],
+    "patrocinado": boolean,
+    "valorSugerido": "string com valor em R$ ou null se não for patrocinado",
+    "duracaoDias": number,
+    "imagePrompt": "prompt em português pronto para gerar a imagem, seguindo o estilo de feed descrito acima"
+  },
+  "pista": {
+    "descricao": "string",
+    "mecanica": "string (ex: sorteio, brinde, ação comunitária)",
+    "comoExecutar": "string com passos práticos",
+    "duracaoDias": number
+  },
+  "appFidelidade": {
+    "tipo": "sorteio" | "pontos_x" | "desconto_centavos" | "desconto_valor" | "roleta" | "nenhuma",
+    "descricao": "string",
+    "valorSugerido": "string ou null",
+    "duracaoDias": number
+  }
+}`;
 
 export async function POST(
   _request: Request,
@@ -24,25 +62,36 @@ export async function POST(
     model: "gpt-4o-mini",
     temperature: 0.7,
     messages: [
-      {
-        role: "system",
-        content: `Você sugere ações/campanhas de marketing para redes sociais. ${BUSINESS_CONTEXT}\n\nResponda apenas com a sugestão em português, em um parágrafo curto (2-3 frases), prática e específica para o negócio.`,
-      },
+      { role: "system", content: SYSTEM_PROMPT },
       {
         role: "user",
-        content: `Data comemorativa: ${holiday.name}${holiday.description ? ` (${holiday.description})` : ""}. Sugira uma ação/campanha para o Instagram do posto nessa data.`,
+        content: `Data comemorativa: ${holiday.name}${holiday.description ? ` (${holiday.description})` : ""}. Monte o plano de campanha para essa data.`,
       },
     ],
+    response_format: { type: "json_object" },
   });
 
-  const suggestion = response.choices[0]?.message?.content?.trim();
-  if (!suggestion) {
-    return NextResponse.json({ error: "Falha ao gerar sugestão." }, { status: 502 });
+  const raw = response.choices[0]?.message?.content;
+  if (!raw) {
+    return NextResponse.json({ error: "Falha ao gerar plano de campanha." }, { status: 502 });
   }
 
+  const parsedResult = CampaignPlanSchema.safeParse(JSON.parse(raw));
+  if (!parsedResult.success) {
+    return NextResponse.json(
+      { error: "A IA retornou um plano em formato inesperado. Tente gerar novamente." },
+      { status: 502 },
+    );
+  }
+
+  const plan = parsedResult.data;
   const updated = await prisma.holiday.update({
     where: { id },
-    data: { suggestedAction: suggestion, suggestedActionUpdatedAt: new Date() },
+    data: {
+      campaignPlan: plan,
+      suggestedAction: plan.instagram.resumo,
+      suggestedActionUpdatedAt: new Date(),
+    },
   });
 
   return NextResponse.json({ holiday: updated });
