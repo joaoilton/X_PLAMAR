@@ -29,6 +29,15 @@ export const manualCompetitorNoteSchema = z.object({
   note: z.string().trim().min(3),
 });
 
+export const createHolidaySchema = z.object({
+  name: z.string().trim().min(3, "Descreva o nome em pelo menos 3 caracteres."),
+  month: z.number().int().min(1).max(12),
+  day: z.number().int().min(1).max(31),
+  description: z.string().trim().optional().nullable(),
+});
+
+export const updateHolidaySchema = createHolidaySchema.partial();
+
 export const publishMetricsSchema = z.object({
   likes: z.coerce.number().int().min(0).optional().nullable(),
   comments: z.coerce.number().int().min(0).optional().nullable(),

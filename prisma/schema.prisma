@@ -68,6 +68,7 @@ model Holiday {
   suggestedAction          String    @db.Text
   suggestedActionUpdatedAt DateTime?
   campaignPlan             Json?
+  source                   InfoSource @default(MANUAL)
   posts                    Post[]
 
   @@index([month, day])

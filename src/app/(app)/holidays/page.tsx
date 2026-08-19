@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PartyPopper, PlusCircle } from "lucide-react";
 
 import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CampaignPlanSchema } from "@/lib/campaign-plan";
@@ -10,7 +11,10 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
 import { CampaignPlanView } from "./campaign-plan-view";
+import { DeleteHolidayButton } from "./delete-holiday-button";
+import { HolidayFormDialog } from "./holiday-form-dialog";
 import { RegenerateSuggestionButton } from "./regenerate-suggestion-button";
+import { SyncHolidaysButton } from "./sync-holidays-button";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +30,12 @@ export default async function HolidaysPage() {
     <div>
       <PageHeader
         description="Principais datas do ano com plano de campanha completo: Instagram, ação na pista e app de fidelidade."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <SyncHolidaysButton />
+            <HolidayFormDialog />
+          </div>
+        }
       />
 
       <div className="flex max-w-3xl flex-col gap-3">
@@ -50,6 +60,11 @@ export default async function HolidaysPage() {
                         <span className="text-xs font-medium text-brand-green">
                           em {holiday.days} {holiday.days === 1 ? "dia" : "dias"}
                         </span>
+                        {holiday.source === "AUTO" ? (
+                          <Badge variant="outline" className="text-[10px]">
+                            Feriado nacional
+                          </Badge>
+                        ) : null}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">{holiday.suggestedAction}</p>
                     </div>
@@ -66,6 +81,18 @@ export default async function HolidaysPage() {
                       <PlusCircle /> Criar post para esta data
                     </Button>
                     <RegenerateSuggestionButton holidayId={holiday.id} hasPlan={Boolean(plan)} />
+                    <div className="flex gap-1">
+                      <HolidayFormDialog
+                        holiday={{
+                          id: holiday.id,
+                          name: holiday.name,
+                          month: holiday.month,
+                          day: holiday.day,
+                          description: holiday.description,
+                        }}
+                      />
+                      <DeleteHolidayButton holidayId={holiday.id} holidayName={holiday.name} />
+                    </div>
                   </div>
                 </div>
 
