@@ -1,0 +1,159 @@
+// Prisma schema — Sistema de Marketing Posto Neópolis
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Tone {
+  SERIO
+  DESCONTRAIDO
+}
+
+enum PostType {
+  AI_IMAGE
+  REAL_PHOTO
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PUBLISHED
+}
+
+// Hoje só existe publicação manual. O campo já existe para permitir, no futuro,
+// publicação automática via API do Instagram sem precisar de migração de dados.
+enum PublishMode {
+  MANUAL
+  AUTO
+}
+
+enum MediaType {
+  UPLOAD
+  GENERATED
+  LOGO
+  COMPOSED
+}
+
+enum Competitor {
+  NOVO_HORIZONTE
+  MONTE_BELO
+}
+
+enum InfoSource {
+  AUTO
+  MANUAL
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Settings {
+  id             String   @id @default("settings")
+  logoUrl        String?
+  primaryColor   String   @default("#004399")
+  secondaryColor String   @default("#00A972")
+  defaultTone    Tone     @default(SERIO)
+  updatedAt      DateTime @updatedAt
+}
+
+model Holiday {
+  id                       String    @id @default(cuid())
+  name                     String
+  month                    Int
+  day                      Int
+  description              String?
+  suggestedAction          String    @db.Text
+  suggestedActionUpdatedAt DateTime?
+  posts                    Post[]
+
+  @@index([month, day])
+}
+
+model Post {
+  id            String      @id @default(cuid())
+  theme         String
+  tone          Tone        @default(SERIO)
+  type          PostType
+  status        PostStatus  @default(DRAFT)
+  publishMode   PublishMode @default(MANUAL)
+  scheduledDate DateTime?
+  caption       String?     @db.Text
+  finalImageUrl String?
+  rejectionNote String?     @db.Text
+
+  holidayId String?
+  holiday   Holiday? @relation(fields: [holidayId], references: [id])
+
+  variants    PostImageVariant[]
+  mediaAssets MediaAsset[]
+
+  publishedAt DateTime?
+  likes       Int?
+  comments    Int?
+  reach       Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([scheduledDate])
+}
+
+model PostImageVariant {
+  id       String  @id @default(cuid())
+  postId   String
+  post     Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  url      String
+  selected Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+model MediaAsset {
+  id     String    @id @default(cuid())
+  url    String
+  type   MediaType
+  format String?
+
+  postId String?
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+}
+
+model CompetitorSnapshot {
+  id         String     @id @default(cuid())
+  competitor Competitor
+  fetchedAt  DateTime   @default(now())
+
+  fuelPriceInfo String? @db.Text
+  promotions    String? @db.Text
+
+  googleRating      Float?
+  googleReviewCount Int?
+
+  source     InfoSource
+  note       String?    @db.Text
+  sourceUrls String[]   @default([])
+
+  @@index([competitor, fetchedAt])
+}
+
+model MarketTrend {
+  id          String     @id @default(cuid())
+  title       String
+  description String     @db.Text
+  category    String
+  source      InfoSource @default(AUTO)
+  fetchedAt   DateTime   @default(now())
+}
