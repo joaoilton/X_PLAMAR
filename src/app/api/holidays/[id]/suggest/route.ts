@@ -2,15 +2,13 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
 import { CampaignPlanSchema } from "@/lib/campaign-plan";
-import { BUSINESS_CONTEXT, FEED_STYLE_PROMPT, LOYALTY_APP_CONTEXT } from "@/lib/business-context";
+import { BUSINESS_CONTEXT, LOYALTY_APP_CONTEXT } from "@/lib/business-context";
 import { prisma } from "@/lib/prisma";
 
 const SYSTEM_PROMPT = `Você planeja campanhas de marketing completas para um posto de combustíveis
 de bairro. ${BUSINESS_CONTEXT}
 
 ${LOYALTY_APP_CONTEXT}
-
-${FEED_STYLE_PROMPT}
 
 Para a data comemorativa informada, monte um plano de campanha cobrindo 3 canais: Instagram,
 ação presencial na pista do posto, e o app de fidelidade. Nunca sugira desconto no preço do
@@ -25,8 +23,7 @@ Responda apenas em JSON válido, exatamente neste formato:
     "ideias": [{ "tipo": "foto" | "video", "descricao": "string" }],
     "patrocinado": boolean,
     "valorSugerido": "string com valor em R$ ou null se não for patrocinado",
-    "duracaoDias": number,
-    "imagePrompt": "prompt em português pronto para gerar a imagem, seguindo o estilo de feed descrito acima"
+    "duracaoDias": number
   },
   "pista": {
     "descricao": "string",

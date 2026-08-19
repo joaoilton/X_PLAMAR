@@ -15,7 +15,6 @@ export const CampaignPlanSchema = z.object({
     patrocinado: z.boolean(),
     valorSugerido: z.string().nullable(),
     duracaoDias: z.number().int().positive(),
-    imagePrompt: z.string(),
   }),
   pista: z.object({
     descricao: z.string(),

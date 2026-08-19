@@ -24,20 +24,6 @@ Exemplo real já em uso: campanha de aniversário do cliente, em que ele ganha u
 próprio aniversário.
 `.trim();
 
-export const FEED_STYLE_PROMPT = `
-Estilo visual real do feed de Instagram do posto (referência a seguir à risca em qualquer prompt de
-geração de imagem):
-- Logo: emblema circular verde com uma folha/gota estilizada e a marca "NPL".
-- Fotografia: funcionários uniformizados (camisa polo azul, colete e boné verde) fotografados no
-  ambiente real do posto — bombas, pista, área de atendimento — em estilo documental/fotografia de
-  evento, nunca still de banco de imagens ou still genérico de estúdio.
-- Tipografia: texto grande, bold, branco ou amarelo, sans-serif condensada, quase sempre disposto
-  na diagonal ou sobre um bloco de cor sólida.
-- Elementos gráficos: faixas/blocos diagonais em verde, selos circulares estilo "Vencedor" usados
-  para prêmios, promoções ou destaque de funcionário do mês, ícones de check (✔) em listas.
-- Tom geral: humano, próximo, caloroso, comemorativo — nunca genérico ou robótico.
-`.trim();
-
 export const BRAND_COLORS = {
   primary: "#004399",
   secondary: "#00A972",

@@ -1,10 +1,8 @@
 "use client";
 
-import { toast } from "sonner";
-import { Camera, Copy, Gift, Store } from "lucide-react";
+import { Camera, Gift, Store } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { APP_FIDELIDADE_LABELS, type CampaignPlan } from "@/lib/campaign-plan";
 
@@ -13,11 +11,6 @@ function daysBadge(days: number) {
 }
 
 export function CampaignPlanView({ plan }: { plan: CampaignPlan }) {
-  async function handleCopyPrompt() {
-    await navigator.clipboard.writeText(plan.instagram.imagePrompt);
-    toast.success("Prompt de imagem copiado!");
-  }
-
   return (
     <Tabs defaultValue="instagram" className="mt-3 w-full">
       <TabsList>
@@ -52,12 +45,6 @@ export function CampaignPlanView({ plan }: { plan: CampaignPlan }) {
             </li>
           ))}
         </ul>
-        <div className="mt-1 rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
-          {plan.instagram.imagePrompt}
-        </div>
-        <Button variant="outline" size="sm" className="w-fit" onClick={handleCopyPrompt}>
-          <Copy /> Copiar prompt de imagem
-        </Button>
       </TabsContent>
 
       <TabsContent value="pista" className="flex flex-col gap-2 pt-3">
