@@ -13,14 +13,12 @@ import { UploadMediaButton } from "./upload-media-button";
 export const dynamic = "force-dynamic";
 
 const TYPE_LABEL: Record<string, string> = {
-  UPLOAD: "Foto enviada",
-  GENERATED: "Gerada por IA",
   LOGO: "Logo",
-  COMPOSED: "Composição final",
 };
 
 export default async function MediaLibraryPage() {
   const assets = await prisma.mediaAsset.findMany({
+    where: { type: "LOGO" },
     orderBy: { createdAt: "desc" },
     include: { post: { select: { id: true, theme: true } } },
   });
@@ -34,7 +32,7 @@ export default async function MediaLibraryPage() {
   return (
     <div>
       <PageHeader
-        description="Fotos reais, imagens geradas e logo usados nos posts."
+        description="Histórico do logo da marca usado no app."
         actions={<UploadMediaButton />}
       />
 

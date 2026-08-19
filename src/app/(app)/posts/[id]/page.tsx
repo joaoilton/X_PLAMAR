@@ -31,7 +31,6 @@ export default async function PostDetailPage({
           id: post.id,
           theme: post.theme,
           tone: post.tone,
-          type: post.type,
           status: post.status,
           scheduledDate: post.scheduledDate?.toISOString().slice(0, 10) ?? "",
           caption: post.caption ?? "",

@@ -10,7 +10,7 @@ export async function GET(
   const { id } = await params;
   const post = await prisma.post.findUnique({
     where: { id },
-    include: { variants: true, holiday: true },
+    include: { holiday: true },
   });
 
   if (!post) {

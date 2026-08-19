@@ -1,12 +1,10 @@
 import { z } from "zod";
 
 export const toneSchema = z.enum(["SERIO", "DESCONTRAIDO"]);
-export const postTypeSchema = z.enum(["AI_IMAGE", "REAL_PHOTO"]);
 
 export const createPostSchema = z.object({
   theme: z.string().trim().min(3, "Descreva o tema em pelo menos 3 caracteres."),
   tone: toneSchema,
-  type: postTypeSchema,
   scheduledDate: z.string().datetime().optional().nullable(),
   holidayId: z.string().optional().nullable(),
 });
@@ -18,12 +16,6 @@ export const updatePostSchema = z.object({
   scheduledDate: z.string().datetime().optional().nullable(),
   finalImageUrl: z.string().url().optional().nullable(),
   status: z.enum(["DRAFT", "PENDING_APPROVAL", "APPROVED", "PUBLISHED"]).optional(),
-});
-
-export const generateImageSchema = z.object({
-  postId: z.string(),
-  theme: z.string().trim().min(3),
-  tone: toneSchema,
 });
 
 export const generateCaptionSchema = z.object({

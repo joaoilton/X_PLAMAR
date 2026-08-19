@@ -25,7 +25,7 @@ export function UploadMediaButton() {
       try {
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("type", "UPLOAD");
+        formData.append("type", "LOGO");
         const res = await fetch("/api/upload", { method: "POST", body: formData });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "Falha ao enviar arquivo.");
@@ -39,13 +39,13 @@ export function UploadMediaButton() {
 
     if (successCount > 0) {
       toast.success(
-        successCount === 1 ? "Foto adicionada à biblioteca." : `${successCount} fotos adicionadas à biblioteca.`,
+        successCount === 1 ? "Logo adicionado ao histórico." : `${successCount} logos adicionados ao histórico.`,
       );
       router.refresh();
     }
     if (failCount > 0) {
       toast.error(
-        failCount === 1 ? "1 foto não pôde ser enviada." : `${failCount} fotos não puderam ser enviadas.`,
+        failCount === 1 ? "1 logo não pôde ser enviado." : `${failCount} logos não puderam ser enviados.`,
       );
     }
   }
@@ -65,7 +65,7 @@ export function UploadMediaButton() {
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
       >
-        <Upload /> {uploading ? "Enviando..." : "Adicionar fotos"}
+        <Upload /> {uploading ? "Enviando..." : "Adicionar logo"}
       </Button>
     </>
   );

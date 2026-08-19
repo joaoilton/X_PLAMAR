@@ -2,7 +2,7 @@ import "server-only";
 
 import OpenAI from "openai";
 
-import { BUSINESS_CONTEXT, FEED_STYLE_PROMPT, TONE_LABELS } from "@/lib/business-context";
+import { BUSINESS_CONTEXT, TONE_LABELS } from "@/lib/business-context";
 
 export type Tone = "SERIO" | "DESCONTRAIDO";
 
@@ -18,10 +18,6 @@ function getClient() {
   }
   client = new OpenAI({ apiKey });
   return client;
-}
-
-export function isOpenAiConfigured() {
-  return Boolean(process.env.OPENAI_API_KEY);
 }
 
 export async function generateCaption(params: {
@@ -47,34 +43,4 @@ export async function generateCaption(params: {
   });
 
   return response.choices[0]?.message?.content?.trim() ?? "";
-}
-
-export async function generatePostImages(params: {
-  theme: string;
-  tone: Tone;
-  count: number;
-}): Promise<Buffer[]> {
-  const { theme, tone, count } = params;
-
-  const prompt = `Fotografia publicitária profissional para um posto de combustíveis de bairro chamado
-Posto Neópolis, em Natal/RN, Brasil. Tema do post: "${theme}". Tom visual ${TONE_LABELS[tone]}.
-
-${FEED_STYLE_PROMPT}
-
-Composição adequada para Instagram, com bastante espaço negativo (respiro) na parte inferior da
-imagem para permitir a inclusão de uma faixa de marca por cima. Sem texto, sem logotipos, sem
-marcas d'água, sem letras — a tipografia e os elementos gráficos descritos acima são aplicados
-depois, por cima da foto.`;
-
-  const response = await getClient().images.generate({
-    model: "gpt-image-1",
-    prompt,
-    n: count,
-    size: "1024x1024",
-  });
-
-  const images = response.data ?? [];
-  return images
-    .filter((img) => Boolean(img.b64_json))
-    .map((img) => Buffer.from(img.b64_json as string, "base64"));
 }

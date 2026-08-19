@@ -14,11 +14,6 @@ enum Tone {
   DESCONTRAIDO
 }
 
-enum PostType {
-  AI_IMAGE
-  REAL_PHOTO
-}
-
 enum PostStatus {
   DRAFT
   PENDING_APPROVAL
@@ -35,9 +30,7 @@ enum PublishMode {
 
 enum MediaType {
   UPLOAD
-  GENERATED
   LOGO
-  COMPOSED
 }
 
 enum Competitor {
@@ -84,7 +77,6 @@ model Post {
   id            String      @id @default(cuid())
   theme         String
   tone          Tone        @default(SERIO)
-  type          PostType
   status        PostStatus  @default(DRAFT)
   publishMode   PublishMode @default(MANUAL)
   scheduledDate DateTime?
@@ -95,7 +87,6 @@ model Post {
   holidayId String?
   holiday   Holiday? @relation(fields: [holidayId], references: [id])
 
-  variants    PostImageVariant[]
   mediaAssets MediaAsset[]
 
   publishedAt DateTime?
@@ -108,16 +99,6 @@ model Post {
 
   @@index([status])
   @@index([scheduledDate])
-}
-
-model PostImageVariant {
-  id       String  @id @default(cuid())
-  postId   String
-  post     Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
-  url      String
-  selected Boolean @default(false)
-
-  createdAt DateTime @default(now())
 }
 
 model MediaAsset {

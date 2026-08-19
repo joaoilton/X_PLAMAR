@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, Download, Pencil, X } from "lucide-react";
+import { Check, Copy, Download, Upload, X } from "lucide-react";
 
 import { InstagramPreview } from "@/components/posts/instagram-preview";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,6 @@ type PostDetail = {
   id: string;
   theme: string;
   tone: "SERIO" | "DESCONTRAIDO";
-  type: "AI_IMAGE" | "REAL_PHOTO";
   status: "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "PUBLISHED";
   scheduledDate: string;
   caption: string;
@@ -29,19 +27,44 @@ type PostDetail = {
   publishedAt: string | null;
 };
 
-export function PostDetailClient({ post }: { post: PostDetail }) {
+export function PostDetailClient({ post: initialPost }: { post: PostDetail }) {
   const router = useRouter();
-  const [caption, setCaption] = useState(post.caption);
-  const [scheduledDate, setScheduledDate] = useState(post.scheduledDate);
+  const [post, setPost] = useState(initialPost);
+  const [caption, setCaption] = useState(initialPost.caption);
+  const [scheduledDate, setScheduledDate] = useState(initialPost.scheduledDate);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [metrics, setMetrics] = useState({
-    likes: post.likes ?? "",
-    comments: post.comments ?? "",
-    reach: post.reach ?? "",
+    likes: initialPost.likes ?? "",
+    comments: initialPost.comments ?? "",
+    reach: initialPost.reach ?? "",
   });
 
-  const editHref =
-    post.type === "AI_IMAGE" ? `/posts/new/ai?postId=${post.id}` : `/posts/new/photo?postId=${post.id}`;
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "UPLOAD");
+      formData.append("postId", post.id);
+      const uploadRes = await fetch("/api/upload", { method: "POST", body: formData });
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok) throw new Error(uploadData.error ?? "Falha ao enviar foto.");
+
+      await savePatch({ finalImageUrl: uploadData.url });
+      setPost((p) => ({ ...p, finalImageUrl: uploadData.url }));
+      toast.success("Foto enviada!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro inesperado.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function savePatch(data: Record<string, unknown>) {
     await fetch(`/api/posts/${post.id}`, {
@@ -129,8 +152,20 @@ export function PostDetailClient({ post }: { post: PostDetail }) {
         <CardContent className="pt-6">
           <InstagramPreview imageUrl={post.finalImageUrl} caption={caption} />
           <div className="mt-3 flex flex-col gap-2">
-            <Button variant="outline" size="sm" render={<Link href={editHref} />}>
-              <Pencil /> {post.finalImageUrl ? "Editar imagem" : "Criar imagem"}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+            >
+              <Upload /> {uploading ? "Enviando..." : post.finalImageUrl ? "Trocar foto" : "Enviar foto"}
             </Button>
             {post.finalImageUrl ? (
               <Button

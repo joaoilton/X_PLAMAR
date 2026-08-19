@@ -11,13 +11,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message }, { status: 400 });
   }
 
-  const { theme, tone, type, scheduledDate, holidayId } = parsed.data;
+  const { theme, tone, scheduledDate, holidayId } = parsed.data;
 
   const post = await prisma.post.create({
     data: {
       theme,
       tone,
-      type,
       scheduledDate: scheduledDate ? new Date(scheduledDate) : null,
       holidayId: holidayId ?? null,
     },

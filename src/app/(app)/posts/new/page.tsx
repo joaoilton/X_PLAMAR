@@ -12,7 +12,7 @@ export default async function NewPostPage({
   return (
     <div>
       <PageHeader
-        description="Defina o tema, o tom de voz e como o conteúdo será criado."
+        description="Defina o tema, o tom de voz e a data pretendida de publicação."
       />
       <NewPostForm initialTheme={params.theme ?? ""} initialHolidayId={params.holidayId ?? null} />
     </div>

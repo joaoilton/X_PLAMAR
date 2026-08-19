@@ -3,13 +3,11 @@ import {
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
-  FolderOpen,
   Image as ImageIcon,
   LayoutDashboard,
   PartyPopper,
   PlusCircle,
   Settings,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 
@@ -39,9 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Criação de Conteúdo",
     items: [
       { label: "Criar Post", href: "/posts/new", icon: PlusCircle },
-      { label: "Geração de Imagem por IA", href: "/posts/new/ai", icon: Sparkles },
-      { label: "Personalização de Foto", href: "/posts/new/photo", icon: ImageIcon },
-      { label: "Biblioteca de Mídia", href: "/media", icon: FolderOpen },
+      { label: "Logo da Marca", href: "/media", icon: ImageIcon },
     ],
   },
   {

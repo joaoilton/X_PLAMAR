@@ -1,20 +1,20 @@
 # Sistema de Marketing — Posto Neópolis
 
-Aplicação web para o diretor do Posto Neópolis planejar, criar e aprovar conteúdo de Instagram:
-tendências e concorrentes, datas comemorativas, geração de imagem/legenda por IA, personalização de
-fotos reais, fila de aprovação obrigatória e histórico de publicados.
+Aplicação web para o diretor do Posto Neópolis planejar e aprovar conteúdo de Instagram: tendências
+e concorrentes, datas comemorativas com plano de campanha completo (Instagram + pista + app de
+fidelidade) e legendas geradas por IA, fila de aprovação obrigatória e histórico de publicados. O
+app só escreve sugestões em texto — a foto/vídeo é produzida por fora e só precisa ser anexada ao
+post.
 
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript) — front-end e back-end (API Routes) no mesmo projeto.
 - **Postgres via Supabase** + **Prisma 7** (com driver adapter `@prisma/adapter-pg`) como banco de dados.
-- **Supabase Storage** para fotos, imagens geradas e logo.
+- **Supabase Storage** para o logo da marca e as fotos anexadas aos posts.
 - **Auth.js (NextAuth v5)** com login único (usuário + senha, sem múltiplos perfis).
-- **OpenAI** para geração de imagem (`gpt-image-1`) e de legenda (`gpt-4o-mini`).
+- **OpenAI** (`gpt-4o-mini`) para legendas de Instagram e planos de campanha das datas comemorativas.
 - **Tavily** (busca na web) + **Google Places API** (opcional, avaliações) para o painel de
   concorrentes.
-- **sharp** (overlay de marca no servidor) + **Canvas do navegador** (crop/texto na personalização
-  de foto).
 - Deploy recomendado: **Vercel**.
 
 ## Rodando localmente
@@ -51,7 +51,7 @@ Veja `.env.example` para o arquivo completo com comentários. Resumo de onde con
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (chave secreta, só no servidor) |
 | `AUTH_SECRET` | Gere com `npx auth secret` ou `openssl rand -base64 33` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Você escolhe — usadas só pelo script de seed |
-| `OPENAI_API_KEY` | https://platform.openai.com/api-keys |
+| `OPENAI_API_KEY` | https://platform.openai.com/api-keys (usada só para legendas e planos de campanha em texto) |
 | `TAVILY_API_KEY` | https://app.tavily.com (tem plano gratuito) |
 | `GOOGLE_PLACES_API_KEY` | Google Cloud Console → ative "Places API (New)" → Credenciais (opcional) |
 | `CRON_SECRET` | Qualquer string aleatória longa |
@@ -78,9 +78,9 @@ variável está configurada ou não no servidor.
 
 ## Estrutura do fluxo de conteúdo
 
-`Dashboard` ou `Datas Comemorativas` → `Criar Post` → (`Geração de Imagem por IA` **ou**
-`Personalização de Foto`) → `Fila de Aprovação` → você publica manualmente no Instagram →
-marca como `Publicado`.
+`Dashboard` ou `Datas Comemorativas` → `Criar Post` (tema, tom, data) → anexar a foto/vídeo já
+produzido por fora (usando como referência o prompt de imagem sugerido na data comemorativa) →
+`Fila de Aprovação` → você publica manualmente no Instagram → marca como `Publicado`.
 
 Nenhum post é considerado pronto para postar sem uma aprovação explícita na Fila de Aprovação.
 Não há integração com a API do Instagram nesta versão — "aprovar" libera os botões de copiar
